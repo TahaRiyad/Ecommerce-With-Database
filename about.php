@@ -18,21 +18,10 @@
     </section>
 
     <section id="about-video" class="section-p1">
-        <h2>Download our <a href="#" style="color: blueviolet;">App</a></h2>
+        <h2>Download our <a href="shop.php" style="color: blueviolet;">App</a></h2>
         <div class="video">
             <video src="img/about/1.mp4" muted autoplay loop></video>
         </div>
     </section>
-
-    <section id="newsletter" class="section-p1 section-m1">
-        <div class="newstext">
-            <h4>Sign Up For Newletters</h4>
-            <p>Get E-mail Updates about our latest shop and <span class="text-warning">Special Offers.</span></p>
-        </div>
-        <div class="form">
-            <input type="text" placeholder="Enter Your E-mail...">
-            <button class="normal">Sign Up</button>
-        </div>
-    </section>
-
+<?php include 'inc/newsletter.php'; ?>
 <?php include 'inc/footer.php' ?>

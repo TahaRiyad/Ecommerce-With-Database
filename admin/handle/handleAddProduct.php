@@ -1,94 +1,52 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+require_once '../inc/auth.php';
 require_once '../../config/db.php';
-//check request 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+require_once '../../helpers/security.php';
+require_once '../../helpers/upload.php';
+require_once '../../helpers/product.php';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifyCsrfToken()) {
+    $_SESSION['errors'] = ['Invalid product request'];
     header('location:../view/addProduct.php');
-    exit();
+    exit;
 }
 
-// get data (clean) sanitization 
-$cat_id = $_POST['cat'] ?? '';
-$title = $_POST['title'] ?? '';
-$desc = $_POST['desc'] ?? '';
-$price = $_POST['price'] ?? '';
-$quantity = $_POST['quantity'] ?? '';
-$image = $_FILES['img'] ?? '';
-
-//validate data (error) 
-$errors = [];
-
-if (empty($cat_id)) {
-    $errors[] = "Category is required";
-}
-if (empty($title)) {
-    $errors[] = "Title is required";
-}
-if (empty($desc)) {
-    $errors[] = "Description is required";
-}
-if (empty($price)) {
-    $errors[] = "Price is required";
-}
-if (empty($quantity)) {
-    $errors[] = "Quantity is required";
-}
-
-//escap (htmlspecialchars)
-
-// image validation 
-$allowedTypes = [
-    'image/png' => 'png',
-    'image/jpg' => 'jpg',
-    'image/jpeg' => 'jpeg',
-    'image/webp' => 'webp'
-];
-
-if ($image['error'] !== UPLOAD_ERR_OK) {
-    $errors[] = "Image Upload is required";
-} elseif ($image['size'] > 2 * 1024 * 1024) {
-    $errors[] = "Image must be less than 2MB";
-} else {
-    $imageType = mime_content_type($image['tmp_name']);
-    if (!isset($allowedTypes[$imageType])) {
-        $errors[] = 'Extension not allowed';
-    }
-}
+[$categoryId, $title, $description, $price, $quantity, $isActive, $errors] = validateProductInput($conn);
+$image = $_FILES['img'] ?? ['error' => UPLOAD_ERR_NO_FILE];
+$imageCheck = validateProductImage($image, true);
+if ($imageCheck['error']) $errors[] = $imageCheck['error'];
 
 if (!empty($errors)) {
     $_SESSION['errors'] = $errors;
     header('location:../view/addProduct.php');
-    exit();
+    exit;
 }
 
-// insert with upload file and rename
-
-$extension = $allowedTypes[$imageType];
-$imageName = time() . uniqid() . '.' . $extension;
-$imagePath =  '../upload/products/' . $imageName;
-
-print_r($extension);
+$imageName = bin2hex(random_bytes(16)) . '.' . $imageCheck['extension'];
+$imagePath = productImageDirectory() . $imageName;
 if (!move_uploaded_file($image['tmp_name'], $imagePath)) {
-    $_SESSION['errors'] = ['failed to upload'];
+    $_SESSION['errors'] = ['Failed to upload product image'];
     header('location:../view/addProduct.php');
-    exit();
+    exit;
 }
-
-//insert into DB
 
 try {
-    $sql = "insert into products(category_id,title,description,price,quantity,image) values(? , ? , ? , ? , ? , ?)";
-    $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "issdis", $cat_id, $title, $desc, $price, $quantity, $imageName);
+    $stmt = mysqli_prepare(
+        $conn,
+        'INSERT INTO products (category_id, title, description, price, quantity, image, is_active)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
+    );
+    mysqli_stmt_bind_param($stmt, 'issdisi', $categoryId, $title, $description, $price, $quantity, $imageName, $isActive);
     mysqli_stmt_execute($stmt);
-    $_SESSION['success'] = ["Product added successfully"];
-} catch (mysqli_sql_exception $e) {
-    // remove image 
-    unlink($imagePath);
-    $_SESSION['errors'] = ["databse error"];
+    mysqli_stmt_close($stmt);
+    $_SESSION['success'] = ['Product added successfully'];
+    header('location:../view/products.php');
+} catch (Throwable $e) {
+    deleteProductImage($imageName);
+    error_log('Add product failed: ' . $e->getMessage());
+    $_SESSION['errors'] = ['Could not add product'];
+    header('location:../view/addProduct.php');
 }
-
-
-
-header('location:../view/addProduct.php');
-exit();
+exit;

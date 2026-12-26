@@ -1,0 +1,18 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.bak
+
+# User uploads (demo images are tracked explicitly if needed)
+admin/upload/products/*
+!admin/upload/products/.htaccess
+!admin/upload/products/demo-*.jpg
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

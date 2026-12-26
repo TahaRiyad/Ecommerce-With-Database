@@ -1,9 +1,17 @@
 <?php
-session_start();
-if($_SERVER['REQUEST_METHOD'] !== 'POST'){
-    exit();
-}
-unset($_SESSION['logged_admin']);
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+require_once '../../helpers/security.php';
 
-header('loction:../view/login.php');
-exit();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifyCsrfToken()) {
+    $_SESSION['errors'] = ['Invalid logout request'];
+    header('location:../view/layout.php');
+    exit;
+}
+
+unset($_SESSION['logged_admin'], $_SESSION['logged_user']);
+session_regenerate_id(true);
+rotateCsrfToken();
+$_SESSION['success'] = ['Logged out successfully'];
+header('location:../view/login.php');
+exit;

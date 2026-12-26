@@ -12,7 +12,7 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>13/01</h1>
         </div>
@@ -23,7 +23,7 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>13/04</h1>
         </div>
@@ -34,7 +34,7 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>11/18</h1>
         </div>
@@ -45,7 +45,7 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>13/01</h1>
         </div>
@@ -56,7 +56,7 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>13/01</h1>
         </div>
@@ -67,20 +67,10 @@
             <div class="blog-content">
                 <h4>The Cotton-jersey Zip-up Hoodie</h4>
                 <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Ad dolorum unde ut consectetur at veniam consequatur libero. Cum, mollitia saepe!</p>
-                <a href="#">Continue Reading....</a>
+                <a href="shop.php">Continue Reading....</a>
             </div>
             <h1>13/01</h1>
         </div>
     </section>
-    <section id="newsletter" class="section-p1 section-m1">
-        <div class="newstext">
-            <h4>Sign Up For Newletters</h4>
-            <p>Get E-mail Updates about our latest shop and <span class="text-warning">Special Offers.</span></p>
-        </div>
-        <div class="form">
-            <input type="text" placeholder="Enter Your E-mail...">
-            <button class="normal">Sign Up</button>
-        </div>
-    </section>
-
+<?php include 'inc/newsletter.php'; ?>
 <?php include 'inc/footer.php' ?>

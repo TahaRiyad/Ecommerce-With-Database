@@ -1,6 +1,8 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
 include '../inc/auth.php';
+require_once '../../helpers/security.php';
 require_once "../../config/db.php";
 
 $sql = "select id , name from categories order by name";
@@ -31,13 +33,14 @@ include "../view/navbar.php";
           <form method="POST"
             action="../handle/handleAddProduct.php"
             enctype="multipart/form-data">
+            <?= csrfField() ?>
 
             <!-- Category -->
             <div class="form-group">
               <label>Category</label>
 
               <select name="cat" class="form-control" required>
-                <option>Select Category</option>
+                <option value="">Select Category</option>
                 <?php foreach($categories as $category) : ?>
                 <option value="<?= $category['id'] ?>"><?= htmlspecialchars($category['name']) ?></option>
                   <?php endforeach ?>
@@ -83,6 +86,11 @@ include "../view/navbar.php";
                 class="form-control" required>
             </div>
 
+            <div class="form-group form-check">
+              <label class="form-check-label">
+                <input type="checkbox" name="is_active" value="1" class="form-check-input" checked> Active
+              </label>
+            </div>
             <button type="submit"
               class="btn btn-primary btn-block">
               Add Product

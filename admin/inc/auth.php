@@ -1,7 +1,9 @@
-<?php 
+<?php
 
-if(!isset($_SESSION['logged_admin']) && $_SESSION['logged_admin'] !== true){
-  header('location:login.php');
-  exit();
-
+if (empty($_SESSION['logged_admin'])) {
+    $loginPath = (strpos($_SERVER['SCRIPT_NAME'] ?? '', '/admin/handle/') !== false)
+        ? '../view/login.php'
+        : 'login.php';
+    header('location:' . $loginPath);
+    exit();
 }

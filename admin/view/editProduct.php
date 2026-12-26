@@ -1,14 +1,22 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
 include '../inc/auth.php';
+require_once '../../helpers/security.php';
 require_once '../../config/db.php';
 
 
-$id = (int) $_GET['id'];
-
-$sql = "select * from products where id = $id";
-$result = mysqli_query($conn, $sql);
-$product = mysqli_fetch_assoc($result);
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$id) {
+    $_SESSION['errors'] = ['Invalid product ID'];
+    header('Location: products.php');
+    exit;
+}
+$stmt = mysqli_prepare($conn, 'SELECT * FROM products WHERE id = ? LIMIT 1');
+mysqli_stmt_bind_param($stmt, 'i', $id);
+mysqli_stmt_execute($stmt);
+$product = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+mysqli_stmt_close($stmt);
 
 if (!$product) {
     header("Location: products.php");
@@ -42,6 +50,7 @@ include 'navbar.php';
                     <form method="POST"
                         action="../handle/handleEditProduct.php"
                         enctype="multipart/form-data">
+                        <?= csrfField() ?>
 
                         <input type="hidden"
                             name="id"
@@ -114,7 +123,7 @@ include 'navbar.php';
                                 <label>Current Image</label>
                                 <div class="mb-3">
                                     <img
-                                        src="../upload/products/<?= $product['image'] ?>"
+                                        src="../upload/products/<?= e(basename($product['image'])) ?>"
                                         width="120"
                                         alt="Product Image">
                                 </div>
@@ -128,6 +137,11 @@ include 'navbar.php';
                                 class="form-control">
                             </div>
 
+                            <div class="form-group form-check">
+                                <label class="form-check-label">
+                                    <input type="checkbox" name="is_active" value="1" class="form-check-input" <?= !empty($product['is_active']) ? 'checked' : '' ?>> Active
+                                </label>
+                            </div>
                             <button type="submit"
                                 class="btn btn-primary">
                                 Update Product

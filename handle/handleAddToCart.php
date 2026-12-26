@@ -1,53 +1,66 @@
-<?php 
-// session 
-
-session_start();
+<?php
+require_once __DIR__ . '/../helpers/session.php';
+startSecureSession();
 require_once '../config/db.php';
+require_once '../helpers/security.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifyCsrfToken()) {
     header('location:../shop.php');
     exit;
 }
 
-
-$id = $_POST['id'] ; 
-$quantity = $_POST['quantity'] ?? 1 ; 
-
-
-$sql = "select * from products where id = $id";
-
-$result = mysqli_query($conn , $sql);
-$product = mysqli_fetch_assoc($result);
-
-if(!$product){
-    $_SESSION['errors'] = ['product not exist'];
-    header('location:../shop.php');
-    exit();
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+$quantity = filter_input(INPUT_POST, 'quantity', FILTER_VALIDATE_INT);
+if ($quantity === false || $quantity === null) {
+    $quantity = 1;
 }
 
+if ($id === false || $id === null || $id <= 0 || $quantity <= 0) {
+    $_SESSION['errors'] = ['Invalid product or quantity'];
+    header('location:../shop.php');
+    exit;
+}
 
-// qty , id 
+$stmt = mysqli_prepare(
+    $conn,
+    'SELECT id, title, price, image, quantity, is_active
+     FROM products
+     WHERE id = ?
+     LIMIT 1'
+);
+mysqli_stmt_bind_param($stmt, 'i', $id);
+mysqli_stmt_execute($stmt);
+$product = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+mysqli_stmt_close($stmt);
 
+if (!$product || !(int) $product['is_active']) {
+    $_SESSION['errors'] = ['Product does not exist'];
+    header('location:../shop.php');
+    exit;
+}
 
-if(!isset($_SESSION['cart'])){
+if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
 }
 
-//store data 
+$currentQuantity = (int) ($_SESSION['cart'][$id]['cart_quantity'] ?? 0);
+$newQuantity = $currentQuantity + $quantity;
 
-if(isset($_SESSION['cart'][$id])){
-    $_SESSION['cart'][$id]['cart_quantity'] += $quantity ; 
-}else{
-    $_SESSION['cart'][$id] = [
-        'title' => $product['title'] , 
-        'price' => $product['price'] , 
-        'image' => $product['image'] , 
-        'cart_quantity' => $quantity 
+if ($newQuantity > (int) $product['quantity']) {
+    $_SESSION['errors'] = [
+        'Only ' . (int) $product['quantity'] . ' item(s) available for ' . $product['title']
     ];
+    header('location:../product.php?id=' . $id);
+    exit;
 }
 
+$_SESSION['cart'][$id] = [
+    'title' => $product['title'],
+    'price' => $product['price'],
+    'image' => $product['image'],
+    'cart_quantity' => $newQuantity,
+];
 
-$_SESSION['success'] = ['product added to cart success']; 
-
-header("location:../product.php?id=$id");
-exit();
+$_SESSION['success'] = ['Product added to cart successfully'];
+header('location:../product.php?id=' . $id);
+exit;

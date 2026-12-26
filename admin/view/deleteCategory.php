@@ -1,16 +1,7 @@
 <?php
-session_start();
-
-if (!isset($_GET['id']) || ! array_key_exists($_GET['id'], $_SESSION['categories'])) {
-    header('location:listCategory.php');
-    exit();
-}
-
-
-
-$id = $_GET['id'];
-
-unset($_SESSION['categories'][$id]);
-$_SESSION['success'][] = "Category Delete successfully";
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+require_once '../inc/auth.php';
+$_SESSION['errors'] = ['Use the Delete button in the list to confirm deletion.'];
 header('location:listCategory.php');
-exit();
+exit;

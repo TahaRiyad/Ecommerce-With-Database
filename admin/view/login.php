@@ -1,9 +1,11 @@
 <?php
-session_start(); 
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession(); 
 include "../view/header.php";
 // include "../view/sidebar.php";
 // include "../view/navbar.php";
 include '../../helpers/helper.php';
+require_once '../../helpers/security.php';
 ?>
 
 
@@ -16,6 +18,7 @@ include '../../helpers/helper.php';
                 <h3 class="card-title text-left mb-3">Admin Login</h3>
                 <?php include '../../inc/errors.php' ?>
                 <form method="POST" action="../handle/handleLogin.php">
+                  <?= csrfField() ?>
                   <div class="form-group">
                     <label>Email</label>
                     <input type="text" name="email" class="form-control p_input text-white" value="<?= oldValue('email') ?>">

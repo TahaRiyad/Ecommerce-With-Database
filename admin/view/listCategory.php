@@ -1,90 +1,62 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+require_once '../inc/auth.php';
 require_once '../../config/db.php';
+require_once '../../helpers/security.php';
 
-//get all categories
-$sql = "select * from categories order by id desc";
-$result = mysqli_query($conn, $sql);
+$result = mysqli_query(
+    $conn,
+    'SELECT categories.*, COUNT(products.id) AS products_count
+     FROM categories
+     LEFT JOIN products ON products.category_id = categories.id
+     GROUP BY categories.id
+     ORDER BY categories.id DESC'
+);
 $data = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
-
-// echo "<pre>";
-// print_r($data);
-// echo "</pre>";
-
-// echo count($data);
-include "../view/header.php";
-include "../view/sidebar.php";
-include "../view/navbar.php";
-
-
+include 'header.php';
+include 'sidebar.php';
+include 'navbar.php';
 ?>
-
-
-
-<div class="container-fluid page-body-wrapper full-page-wrapper">
+<div class="container-fluid page-body-wrapper">
     <div class="row w-100 m-0">
-        <div class="content-wrapper full-page-wrapper d-flex align-items-center auth login-bg">
-            <div class="card col-lg-4 mx-auto">
-
-                <div class="card-body px-5 py-5">
-                    <h3 class="card-title text-left mb-3">All Categories</h3>
-
-
+        <div class="content-wrapper">
+            <div class="card"><div class="card-body">
+                <h3 class="card-title">All Categories</h3>
+                <?php include '../../inc/errors.php'; ?>
+                <?php include '../../inc/success.php'; ?>
+                <a href="addCategory.php" class="btn btn-success mb-3">Add Category</a>
+                <div class="table-responsive">
                     <table class="table table-striped table-hover table-bordered">
-                        <thead class="table-dark">
-                            <tr>
-                                <th scope="col">ID</th>
-                                <th scope="col">Name</th>
-                                <th scope="col">desc</th>
-                                <th scope="col" class="text-end">Actions</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Products</th><th>Actions</th></tr></thead>
                         <tbody>
-
-                            <?php if (count($data) > 0) :  ?>
-                                <?php foreach ($data as $category) : ?>
-                                    <tr>
-                                        <th scope="row"><?= $category['id'] ?></th>
-                                        <td><?= $category['name'] ?></td>
-                                        <td><?= $category['description'] ?></td>
-
-                                        <td class="text-end">
-                                            <a
-                                                class="btn btn-sm btn-outline-primary me-2"
-                                                href="editCategory.php">
-                                                Edit
-                                            </a>
-                                            <a
-                                                class="btn btn-sm btn-outline-danger me-2"
-                                                href="deleteCategory.php">
-                                                Delete
-                                            </a>
-                                        </td>
-                                    </tr>
-                                <?php endforeach ?>
-                            <?php else : ?>
-
+                        <?php if ($data): ?>
+                            <?php foreach ($data as $category): ?>
                                 <tr>
-                                    <td colspan="3" class="text-center">
-                                        No categories found
+                                    <td><?= (int) $category['id'] ?></td>
+                                    <td><?= e($category['name']) ?></td>
+                                    <td><?= e($category['description'] ?? '') ?></td>
+                                    <td><?= (int) $category['products_count'] ?></td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-primary" href="editCategory.php?id=<?= (int) $category['id'] ?>">Edit</a>
+                                        <form action="../handle/handleDeleteCategory.php" method="POST" style="display:inline;"
+                                              onsubmit="return confirm('Delete this category?');">
+                                            <?= csrfField() ?>
+                                            <input type="hidden" name="id" value="<?= (int) $category['id'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
                                     </td>
                                 </tr>
-                            <?php endif ?>
-
+                            <?php endforeach; ?>
+                        <?php else: ?>
+                            <tr><td colspan="5" class="text-center">No categories found</td></tr>
+                        <?php endif; ?>
                         </tbody>
                     </table>
-
                 </div>
-            </div>
+            </div></div>
         </div>
-        <!-- content-wrapper ends -->
     </div>
-    <!-- row ends -->
 </div>
-<!-- page-body-wrapper ends -->
-</div>
-
-<?php
-include "../view/footer.php";
-?>
+<?php include 'footer.php'; ?>

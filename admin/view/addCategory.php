@@ -1,7 +1,9 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
 
 include '../inc/auth.php';
+require_once '../../helpers/security.php';
 
 include 'header.php';
 include 'sidebar.php';
@@ -21,6 +23,7 @@ include 'navbar.php';
                     <?php include '../../inc/success.php'; ?>
 
                     <form method="POST" action="../handle/handleAddCategory.php">
+                        <?= csrfField() ?>
 
                         <div class="form-group text-white">
                             <label>Category Name</label>

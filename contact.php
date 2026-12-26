@@ -1,5 +1,5 @@
 
-<?php include 'inc/header.php' ?>
+<?php include 'inc/header.php'; require_once 'helpers/security.php'; ?>
     <section id="page-header" class="about-header contact-header">
         <h2>#Lets-talk</h2>
         <p>Lorem ipsum dolor sit amet.</p>
@@ -49,14 +49,16 @@
 
 
     <section id="contact-form" class="section-m1 section-p1">
-        <form action="">
+        <?php include 'inc/errors.php'; include 'inc/success.php'; ?>
+        <form action="handle/handleContact.php" method="POST">
+            <?= csrfField() ?>
             <p class="header">Leave a Message</p>
             <h3>We love to hear from you</h3>
-            <input type="text" placeholder="Your Name">
-            <input type="email" placeholder="E-mail">
-            <input type="text" placeholder="Subject">
-            <textarea placeholder="Your Message"></textarea>
-            <button class="normal">send</button>
+            <input type="text" name="name" placeholder="Your Name" required maxlength="100">
+            <input type="email" name="email" placeholder="E-mail" required>
+            <input type="text" name="subject" placeholder="Subject" required maxlength="190">
+            <textarea name="message" placeholder="Your Message" required maxlength="5000"></textarea>
+            <button type="submit" class="normal">Send</button>
 
         </form>
         <div class="people">
@@ -83,20 +85,5 @@
             </div>
         </div>
     </section>
-
-
-
-
-    <section id="newsletter" class="section-p1 section-m1">
-        <div class="newstext">
-            <h4>Sign Up For Newletters</h4>
-            <p>Get E-mail Updates about our latest shop and <span class="text-warning">Special Offers.</span></p>
-        </div>
-        <div class="form">
-            <input type="text" placeholder="Enter Your E-mail...">
-            <button class="normal">Sign Up</button>
-        </div>
-    </section>
-
-
+<?php include 'inc/newsletter.php'; ?>
 <?php include 'inc/footer.php' ?>

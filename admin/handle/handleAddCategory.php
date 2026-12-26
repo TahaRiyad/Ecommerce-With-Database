@@ -1,10 +1,13 @@
 <?php
-session_start();
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
+include '../inc/auth.php';
 require_once '../../config/db.php';
+require_once '../../helpers/security.php';
 
 
 // check request 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verifyCsrfToken()) {
     header('location:../view/addCategory.php');
     exit();
 }
@@ -15,10 +18,13 @@ $description = trim($_POST['description'] ?? ''); // nullable
 
 //validate data (error)
 $errors = [];
+if (mb_strlen($description) > 1000) {
+    $errors['description'] = "description is too long";
+}
 if (empty($name)) {
     $errors['name'] = "name is required";
-} elseif (strlen($name) < 4) {
-    $errors['name'] = "name must be at least 4 characters";
+} elseif (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+    $errors['name'] = "name must be 2-100 characters";
 }
 
 

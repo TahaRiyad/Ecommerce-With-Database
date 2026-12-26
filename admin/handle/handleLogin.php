@@ -1,55 +1,61 @@
-<?php 
-
-session_start();
+<?php
+require_once __DIR__ . '/../../helpers/session.php';
+startSecureSession();
 require_once '../../config/db.php';
-// check method
+require_once '../../helpers/security.php';
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('location:../login.php');
+    header('location:../view/login.php');
     exit;
 }
 
-$email =  trim($_POST['email']) ?? '';
-$password = $_POST['password'] ?? '';
-
+$email = trim((string) ($_POST['email'] ?? ''));
+$password = (string) ($_POST['password'] ?? '');
 $errors = [];
+
+if (!verifyCsrfToken()) {
+    $errors[] = 'Invalid form token, please try again';
+}
 if ($email === '' || $password === '') {
-    $errors[] = "email and password are required";
+    $errors[] = 'Email and password are required';
 }
 
-
-
-if(empty($errors)){
-    try{
-$sql = "select id , username , email ,password , role from users where email = ? AND role = 'admin' limit 1";
-  $stmt = mysqli_prepare($conn, $sql);
-        mysqli_stmt_bind_param($stmt, "s",  $email);
+if (empty($errors)) {
+    try {
+        $stmt = mysqli_prepare(
+            $conn,
+            "SELECT id, username, email, password, role
+             FROM users WHERE email = ? AND role = 'admin' LIMIT 1"
+        );
+        mysqli_stmt_bind_param($stmt, 's', $email);
         mysqli_stmt_execute($stmt);
-        $result = mysqli_stmt_get_result($stmt);
-        $admin = mysqli_fetch_assoc($result);
+        $admin = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
         mysqli_stmt_close($stmt);
 
-
-        if($admin && password_verify($password , $admin['password'])){
+        if ($admin && password_verify($password, $admin['password'])) {
+            session_regenerate_id(true);
+            rotateCsrfToken();
             $_SESSION['logged_admin'] = [
-                'id' => $admin['id'] , 
-                'username' => $admin['username']
+                'id' => (int) $admin['id'],
+                'username' => $admin['username'],
             ];
-
+            $_SESSION['logged_user'] = [
+                'id' => (int) $admin['id'],
+                'username' => $admin['username'],
+                'email' => $admin['email'],
+                'role' => $admin['role'],
+            ];
             header('location:../view/layout.php');
-            exit();
+            exit;
         }
-
-        $errors []= "invalid email or password"; 
-
-    }catch(Exception $e){
-        $errors [] = "Login Failed";
+        $errors[] = 'Invalid email or password';
+    } catch (Throwable $e) {
+        error_log('Admin login failed: ' . $e->getMessage());
+        $errors[] = 'Login failed, please try again';
     }
-
 }
 
-
-$_SESSION['errors'] = $errors; 
-$_SESSION['email'] = $email ; 
-
+$_SESSION['errors'] = $errors;
+$_SESSION['email'] = $email;
 header('location:../view/login.php');
-exit();
+exit;

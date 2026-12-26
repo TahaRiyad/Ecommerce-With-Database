@@ -1,5 +1,11 @@
 
-<?php include 'inc/header.php' ?>
+<?php
+require_once 'config/db.php';
+require_once 'helpers/security.php';
+$latestResult = mysqli_query($conn, 'SELECT products.*, categories.name AS category_name FROM products JOIN categories ON categories.id = products.category_id WHERE products.is_active = 1 ORDER BY products.id DESC LIMIT 8');
+$latestProducts = mysqli_fetch_all($latestResult, MYSQLI_ASSOC);
+include 'inc/header.php';
+?>
     <!-- Start Hero -->
 
     <section id="hero">
@@ -8,7 +14,7 @@
         <h2>Super value deals</h2>
         <h1>On all products</h1>
         <p>Save more woth coupons & up to 70% off!</p>
-        <button>Shop Now!</button>
+        <a href="shop.php"><button type="button">Shop Now!</button></a>
 
     </section>
 
@@ -43,295 +49,55 @@
     </section>
     <!-- End Feature-->
 
-    <!-- Start New Arrival or productCard Features -->
     <section id="product1" class="section-p1">
-        <h2>Featured Products</h2>
-        <p>Summer Collection New Modren Desgin</p>
+        <h2>Latest Products</h2>
+        <p>Real products from our store</p>
+        <?php include 'inc/errors.php'; ?>
+        <?php include 'inc/success.php'; ?>
         <div class="pro-container">
-            <div class="pro">
-                <img src="img/products/f1.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
+            <?php foreach ($latestProducts as $product): ?>
+                <div class="pro">
+                    <a href="product.php?id=<?= (int) $product['id'] ?>">
+                        <img src="admin/upload/products/<?= e(basename($product['image'])) ?>" alt="<?= e($product['title']) ?>">
+                    </a>
+                    <div class="des">
+                        <span><?= e($product['category_name']) ?></span>
+                        <h5><?= e($product['title']) ?></h5>
+                        <p><?= (int) $product['quantity'] > 0 ? 'In stock: ' . (int) $product['quantity'] : 'Out of stock' ?></p>
+                        <h4><?= number_format((float) $product['price'], 2) ?> EGP</h4>
+                        <?php if ((int) $product['quantity'] > 0): ?>
+                            <form action="handle/handleAddToCart.php" method="POST">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="id" value="<?= (int) $product['id'] ?>">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="normal">Add to Cart</button>
+                            </form>
+                        <?php endif; ?>
                     </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
                 </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f2.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f3.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f4.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f5.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f6.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f7.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/f8.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
+            <?php endforeach; ?>
+            <?php if (!$latestProducts): ?><p>No products available yet.</p><?php endif; ?>
         </div>
     </section>
-    <!-- End New Arrival -->
     <!-- Start bannar -->
     <section id="bannar" class="section-m1">
         <h4>Repair Service</h4>
         <h2>Up to <span>70% Off</span> - All t-Shirts & Accessories</h2>
-        <button class="normal">Explore More</button>
+        <a href="shop.php"><button type="button" class="normal">Explore More</button></a>
     </section>
     <!-- End bannar -->
-    <section id="product1" class="section-p1">
-        <h2>New Arrival</h2>
-        <p>Summer Collection New Modren Desgin</p>
-        <div class="pro-container">
-            <div class="pro">
-                <img src="img/products/n1.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n2.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n3.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n4.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n5.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n6.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n7.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-            <div class="pro">
-                <img src="img/products/n8.jpg" alt="p1">
-                <div class="des">
-                    <span>adidas</span>
-                    <h5>Cartoon Astronaut T-Shirt</h5>
-                    <div class="star">
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                        <i class="fas fa-star"></i>
-                    </div>
-                    <h4>78</h4>
-                    <a href="#" class="cart"><i class="fas fa-shopping-cart"></i></a>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section id="sm-bannar" class="section-p1">
+<section id="sm-bannar" class="section-p1">
         <div class="bannar-box">
             <h4>Crazy Deals</h4>
             <h2>buy 1 get 1 Free</h2>
             <span>The best classic dress is on sale from cara</span>
-            <button class="white">Learn More</button>
+            <a href="shop.php"><button type="button" class="white">Learn More</button></a>
         </div>
         <div class="bannar-box bannar-box2">
             <h4>Spring/Summer</h4>
             <h2>buy 1 get 1 Free</h2>
             <span>The best classic dress is on sale from cara</span>
-            <button class="white">Learn More</button>
+            <a href="shop.php"><button type="button" class="white">Learn More</button></a>
         </div>
 
     </section>
@@ -350,16 +116,5 @@
             <h3>Winter Collection - 50% off</h3>
         </div>
     </section>
-
-    <section id="newsletter" class="section-p1 section-m1">
-        <div class="newstext">
-            <h4>Sign Up For Newletters</h4>
-            <p>Get E-mail Updates about our latest shop and <span class="text-warning">Special Offers.</span></p>
-        </div>
-        <div class="form">
-            <input type="text" placeholder="Enter Your E-mail...">
-            <button class="normal">Sign Up</button>
-        </div>
-    </section>
-
+<?php include 'inc/newsletter.php'; ?>
 <?php include 'inc/footer.php' ?>

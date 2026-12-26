@@ -1,11 +1,19 @@
 <?php
-session_start();
+require_once dirname(__DIR__) . '/helpers/session.php';
+startSecureSession();
+require_once dirname(__DIR__) . '/helpers/security.php';
+$currentPage = basename($_SERVER['PHP_SELF'] ?? 'index.php');
+$cartCount = 0;
+foreach (($_SESSION['cart'] ?? []) as $cartItem) {
+    $cartCount += (int) ($cartItem['cart_quantity'] ?? 0);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Start Links -->
     <link rel="stylesheet" href="css/splide.min.css">
@@ -46,24 +54,29 @@ session_start();
         <div>
             <ul id="navbar">
                 <li class="link">
-                    <a href="index.php">Home</a>
+                    <a class="<?= $currentPage === 'index.php' ? 'active' : '' ?>" href="index.php">Home</a>
                 </li>
                 <li class="link">
-                    <a href="shop.php">Shop</a>
+                    <a class="<?= $currentPage === 'shop.php' ? 'active' : '' ?>" href="shop.php">Shop</a>
                 </li>
                 <li class="link">
-                    <a class="active " href="blog.php">Blog</a>
+                    <a class="<?= $currentPage === 'blog.php' ? 'active' : '' ?>" href="blog.php">Blog</a>
                 </li>
                 <li class="link">
-                    <a href="about.php">About</a>
+                    <a class="<?= $currentPage === 'about.php' ? 'active' : '' ?>" href="about.php">About</a>
                 </li>
                 <li class="link">
-                    <a href="contact.php">Contact</a>
+                    <a class="<?= $currentPage === 'contact.php' ? 'active' : '' ?>" href="contact.php">Contact</a>
                 </li>
                 <?php if (isset($_SESSION['logged_user'])): ?>
-
                     <li class="link">
-                        <a href="handle/handleLogout.php">logout</a>
+                        <a class="<?= in_array($currentPage, ['myOrders.php', 'myOrderDetails.php'], true) ? 'active' : '' ?>" href="myOrders.php">My Orders</a>
+                    </li>
+                    <li class="link">
+                        <form action="handle/handleLogout.php" method="POST" style="display:inline;">
+                            <?= csrfField() ?>
+                            <button type="submit" style="background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;">Logout</button>
+                        </form>
                     </li>
                 <?php else : ?>
                     <li class="link">
@@ -76,7 +89,7 @@ session_start();
 
                 <li class="link">
                     <a id="lg-cart" href="cart.php">
-                        <i class="fas fa-shopping-cart"></i>
+                        <i class="fas fa-shopping-cart"></i><?php if ($cartCount > 0): ?> (<?= $cartCount ?>)<?php endif; ?>
                     </a>
                 </li>
                 <a href="#" id="close"><i class="fas fa-times"></i></a>
